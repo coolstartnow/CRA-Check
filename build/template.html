@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!--
+  CRA-Check – Cyber Resilience Act self-assessment (Regulation (EU) 2024/2847)
+  (c) 2026, Claude Hecker
+  SPDX-License-Identifier: AGPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify it under
+  the terms of the GNU Affero General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option) any
+  later version. This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+  or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License
+  for more details. The full license text is embedded at the end of this file.
+
+  Embedded font: Noto Sans (subset: Latin, Greek, Cyrillic), Copyright 2022
+  The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic),
+  licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Claude Hecker">
+<title>CRA-Check</title>
+<style>
+__FONT_CSS__
+:root{
+  --bg:#f4f6fa;--card:#fff;--text:#1b2433;--muted:#5b6678;--line:#dde3ec;
+  --primary:#1f4fa3;--primary-2:#163b7a;--accent:#e9f0fb;
+  --ok:#1f7a4d;--ok-bg:#e6f4ec;--info:#1f4fa3;--info-bg:#e9f0fb;
+  --warn:#9a6200;--warn-bg:#fdf3e1;--high:#b4441a;--high-bg:#fbe9e1;
+  --crit:#a3162c;--crit-bg:#fbe4e8;--radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f141c;--card:#171e29;--text:#e6ebf2;--muted:#9aa6b8;--line:#2a3443;
+  --primary:#6f9cf0;--primary-2:#8fb2f5;--accent:#1c2a40;
+  --ok:#5fcf98;--ok-bg:#15301f;--info:#8fb2f5;--info-bg:#1c2a40;
+  --warn:#f0b54d;--warn-bg:#33270f;--high:#f08a5d;--high-bg:#36200f;
+  --crit:#f27088;--crit-bg:#3a1520;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.55 "CRA Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--primary)}
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:88px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.brand svg{width:64px;height:64px;flex:none}
+.brand b{display:block;font-size:1.3rem;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:.82rem}
+.top nav{margin-left:auto;font-size:.9rem;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top select{font:inherit;font-size:.9rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+main{flex:1;padding:32px 0 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+h1{font-size:1.65rem;line-height:1.25;margin:0 0 10px}
+h2{font-size:1.25rem;margin:0 0 8px}
+h3{font-size:1.02rem;margin:22px 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.lead{font-size:1.05rem;color:var(--muted)}
+.btn{appearance:none;border:1px solid var(--primary);background:var(--primary);color:#fff;font:inherit;font-weight:600;padding:10px 20px;border-radius:10px;cursor:pointer}
+.btn:hover{background:var(--primary-2)}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.ghost:hover{background:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-within{outline:3px solid color-mix(in srgb,var(--primary) 45%,transparent);outline-offset:2px}
+.actions{display:flex;gap:10px;justify-content:space-between;margin-top:24px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+.fact{background:var(--accent);border-radius:10px;padding:12px 14px;font-size:.92rem}
+.fact b{display:block}
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.progress span{display:block;height:100%;background:var(--primary);transition:width .25s}
+.step{font-size:.82rem;color:var(--muted);margin-bottom:16px;display:flex;justify-content:space-between}
+.qhelp{background:var(--accent);border-left:3px solid var(--primary);padding:10px 14px;border-radius:6px;font-size:.92rem;margin:12px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--primary)}
+.opt input{margin-top:4px;accent-color:var(--primary);flex:none}
+.opt.sel{border-color:var(--primary);background:var(--accent)}
+.opt small{display:block;color:var(--muted);font-size:.85rem}
+.group-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:14px 0 2px;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;padding:6px 14px;border-radius:999px;font-size:.95rem;margin-bottom:12px}
+.b-ok{color:var(--ok);background:var(--ok-bg)}.b-info{color:var(--info);background:var(--info-bg)}
+.b-warn{color:var(--warn);background:var(--warn-bg)}.b-high{color:var(--high);background:var(--high-bg)}
+.b-crit{color:var(--crit);background:var(--crit-bg)}
+.scale{display:flex;gap:4px;margin:6px 0 20px}
+.scale div{flex:1;text-align:center;font-size:.72rem;padding:6px 2px;border-radius:6px;background:var(--line);color:var(--muted)}
+.scale div.on{color:#fff;font-weight:700}
+ul.duties{padding-left:20px;margin:0}ul.duties li{margin:4px 0}
+.timeline{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:4px 0 12px 18px}
+.timeline li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--muted)}
+.timeline li.past::before{background:var(--primary);border-color:var(--primary)}
+.timeline .tag{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:6px}
+table.sum{width:100%;border-collapse:collapse;font-size:.9rem}
+table.sum td{border-top:1px solid var(--line);padding:7px 6px;vertical-align:top}
+table.sum td:first-child{color:var(--muted);width:45%}
+.disclaimer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
+footer{border-top:1px solid var(--line);background:var(--card);font-size:.85rem;color:var(--muted)}
+footer .wrap{padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+details.lic{max-width:880px;margin:0 auto 20px;padding:0 20px}
+details.lic summary{cursor:pointer;color:var(--primary);font-size:.85rem}
+details.lic pre{white-space:pre-wrap;font-size:.75rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;max-height:420px;overflow:auto}
+.hidden{display:none!important}
+@media (max-width:560px){.brand svg{width:52px;height:52px}.brand b{font-size:1.15rem}.top nav{margin-left:0}}
+@media print{
+  header.top nav,.actions,footer .noprint,details.lic,.progress,.step{display:none!important}
+  body{background:#fff;color:#000}.card{box-shadow:none;border:none;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" id="home">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bd6"/><stop offset="1" stop-color="#143a7c"/></linearGradient></defs>
+        <path d="M32 3 8 12v18c0 15.5 10.2 26.6 24 31 13.8-4.4 24-15.5 24-31V12L32 3Z" fill="url(#g)"/>
+        <path d="M32 9.5 14 16.3V30c0 12 7.6 21 18 24.8C42.4 51 50 42 50 30V16.3L32 9.5Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+        <path d="m22 31 7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="32" y="51" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="1">CRA</text>
+      </svg>
+      <span><b>CRA-Check</b><small data-i="ui.subtitle"></small></span>
+    </a>
+    <nav>
+      <a id="regLink" target="_blank" rel="noopener" data-i="ui.regLink"></a>
+      <label><span class="hidden" data-i="ui.lang"></span>
+        <select id="langSel" aria-label="Language"></select>
+      </label>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="card" id="start">
+      <h1 data-i="ui.startH1"></h1>
+      <p class="lead" data-i="ui.startLead"></p>
+      <div class="facts">
+        <div class="fact"><b data-i="ui.f1h"></b><span data-i="ui.f1t"></span></div>
+        <div class="fact"><b data-i="ui.f2h"></b><span data-i="ui.f2t"></span></div>
+        <div class="fact"><b data-i="ui.f3h"></b><span data-i="ui.f3t"></span></div>
+      </div>
+      <p class="muted" style="font-size:.9rem" data-h="ui.startNote1"></p>
+      <p class="muted" style="font-size:.9rem" data-i="ui.startNote2"></p>
+      <div class="actions"><span></span><button class="btn" id="go" data-i="ui.startBtn"></button></div>
+    </section>
+
+    <section class="card hidden" id="quiz" aria-live="polite">
+      <div class="progress"><span id="bar"></span></div>
+      <div class="step"><span id="stepTxt"></span><span id="secTxt"></span></div>
+      <h2 id="qTitle" tabindex="-1"></h2>
+      <div id="qHelp" class="qhelp"></div>
+      <form id="qForm" class="opts" onsubmit="return false"></form>
+      <div class="actions">
+        <button class="btn ghost" id="back" type="button"></button>
+        <button class="btn" id="next" type="button" disabled data-i="ui.next"></button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="result"></section>
+  </div>
+</main>
+
+<details class="lic" id="license">
+  <summary data-i="ui.licSummary"></summary>
+  <pre>__AGPL_TEXT__</pre>
+  <p style="font-size:.8rem;color:var(--muted)">Schrift / Font: Noto Sans (Teilmenge / subset), © 2022 The Noto Project Authors – SIL Open Font License 1.1 (<a href="https://openfontlicense.org" target="_blank" rel="noopener">openfontlicense.org</a>)</p>
+</details>
+
+<footer>
+  <div class="wrap">
+    <span>(c) 2026, Claude Hecker</span>
+    <span><span data-i="ui.footLic"></span> <a href="#license" id="licLink">AGPL-3.0-or-later</a> · <span data-i="ui.footFree"></span></span>
+    <span class="noprint" data-i="ui.footDisc"></span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ===== Sprachen (alle 24 EU-Amtssprachen) ===== */
+const I18N = {};
+__I18N__
+
+const LANGS = ["bg","cs","da","de","el","en","es","et","fi","fr","ga","hr","hu","it","lt","lv","mt","nl","pl","pt","ro","sk","sl","sv"];
+let L = "de";
+function get(obj, path){ return path.split(".").reduce((o,k)=>o==null?undefined:o[k], obj); }
+function t(path, vars){
+  let s = get(I18N[L], path); if (s === undefined) s = get(I18N.de, path);
+  if (typeof s === "string" && vars) s = s.replace(/\{(\w+)\}/g, (m,k)=>vars[k] ?? m);
+  return s;
+}
+
+/* ===== Struktur (Werte sprachunabhängig, Texte über t()) ===== */
+const CATKEYS = ["c1","c2","cr"];
+const Q = {
+  digital:{ opts:["yes","no"], next:a=>a==="no"?"R:not_digital":"connect" },
+  connect:{ opts:["yes","unsure","no"], next:a=>a==="no"?"R:no_connect":"market" },
+  market:{ opts:["yes","internal","noneu"], next:a=>a==="yes"?"when":"R:no_market" },
+  when:{ opts:["after","before","unsure"], next:()=>"exempt" },
+  exempt:{ opts:["none","med","car","air","ship","mil","spare"], next:a=>a==="none"?"saas":"R:exempt" },
+  saas:{ opts:["no","backend","pure"], next:a=>a==="pure"?"R:saas":"oss" },
+  oss:{ opts:["no","noncom","com","steward"], next:a=>a==="noncom"?"R:oss_noncom":a==="steward"?"R:steward":"role" },
+  role:{ opts:["man","rep","imp","dist"], next:()=>"category" },
+  category:{ type:"category", next:a=>{
+      if (a.startsWith("c1") && ["man","rep"].includes(answers.role) && answers.oss!=="com") return "standard";
+      return answers.role==="man" ? "support" : "R:in_scope"; } },
+  standard:{ opts:["yes","no","unsure"], next:()=>answers.role==="man" ? "support" : "R:in_scope" },
+  support:{ opts:["good","partial","none"], next:()=>"R:in_scope" }
+};
+const optLabel = (k,v) => { const q = Q[k]; return t(`q.${k}.opts`)[q.opts.indexOf(v)][0]; };
+
+/* ===== Zustand ===== */
+let answers = {}, history = [], current = "digital", view = "start", lastResult = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = d => d.toLocaleDateString(L === "ga" ? "ga-IE" : L);
+
+function show(id){ view = id; for (const s of ["start","quiz","result"]) $(s).classList.toggle("hidden", s!==id); window.scrollTo({top:0}); }
+
+function catLabel(v){
+  if (!v || v==="none") return t("ui.noneStd");
+  const [c,i] = v.split(":"); return t(`cat.${c}g`)[+i] + " – " + t(`cat.${c}`);
+}
+
+function applyStatic(){
+  document.documentElement.lang = L;
+  document.title = "CRA-Check – " + t("ui.subtitle");
+  for (const e of document.querySelectorAll("[data-i]")) e.textContent = t(e.dataset.i);
+  for (const e of document.querySelectorAll("[data-h]")) e.innerHTML = t(e.dataset.h);
+  $("regLink").href = `https://eur-lex.europa.eu/eli/reg/2024/2847/oj?locale=${L}`;
+  $("home").setAttribute("aria-label", t("ui.home"));
+}
+
+function setLang(l){
+  if (!I18N[l]) l = "de";
+  L = l; $("langSel").value = l; applyStatic();
+  if (view === "quiz") render(); else if (view === "result" && lastResult) renderResult(lastResult);
+  const u = new URL(location.href); u.searchParams.set("lang", l); history_replace(u);
+}
+function history_replace(u){ try { window.history.replaceState(null, "", u); } catch(e) {} }
+
+function render(){
+  const q = Q[current], qt = t(`q.${current}`);
+  const total = estimateTotal(), n = history.length + 1;
+  $("bar").style.width = Math.min(100, Math.round((n-1)/total*100)) + "%";
+  $("stepTxt").textContent = t("ui.qOf", {n, t: total});
+  $("secTxt").textContent = t(`sec.${qt.sec}`);
+  $("qTitle").textContent = qt.title;
+  $("qHelp").textContent = qt.help || ""; $("qHelp").classList.toggle("hidden", !qt.help);
+  const f = $("qForm"); f.innerHTML = "";
+  const sel = answers[current];
+  const addOpt = (val, label, sub) => {
+    const l = document.createElement("label"); l.className = "opt" + (sel===val ? " sel" : "");
+    l.innerHTML = `<input type="radio" name="a" value="${esc(val)}" ${sel===val?"checked":""}><span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:""}</span>`;
+    f.appendChild(l);
+  };
+  if (q.type === "category") {
+    addOpt("none", t("ui.noneOpt"), t("ui.noneOptSub"));
+    for (const c of CATKEYS) {
+      const d = document.createElement("div"); d.className = "group-title"; d.textContent = t(`cat.${c}`); f.appendChild(d);
+      t(`cat.${c}g`).forEach((g,i)=>addOpt(`${c}:${i}`, g, ""));
+    }
+  } else q.opts.forEach((v,i)=>{ const o = qt.opts[i]; addOpt(v, o[0], o[1]); });
+  $("next").disabled = !sel;
+  $("back").textContent = history.length ? t("ui.back") : t("ui.toStart");
+  $("qTitle").focus({preventScroll:true});
+}
+
+function estimateTotal(){
+  let k = current, steps = history.length, guard = 0;
+  while (k && !k.startsWith("R:") && guard++ < 20) {
+    steps++;
+    const q = Q[k]; const a = answers[k] ?? (q.type==="category" ? "c1:0" : q.opts[0]);
+    k = q.next(a);
+  }
+  return Math.max(steps, history.length+1);
+}
+
+$("qForm").addEventListener("change", e => {
+  answers[current] = e.target.value;
+  for (const l of $("qForm").querySelectorAll(".opt")) l.classList.toggle("sel", l.querySelector("input").checked);
+  $("next").disabled = false;
+  $("stepTxt").textContent = t("ui.qOf", {n: history.length+1, t: estimateTotal()});
+});
+$("qForm").addEventListener("dblclick", e => { if (e.target.closest(".opt")) $("next").click(); });
+$("next").addEventListener("click", () => {
+  const a = answers[current]; if (!a) return;
+  const nxt = Q[current].next(a);
+  history.push(current);
+  if (nxt.startsWith("R:")) { lastResult = nxt.slice(2); renderResult(lastResult); show("result"); }
+  else { current = nxt; render(); }
+});
+$("back").addEventListener("click", () => {
+  if (!history.length) { show("start"); return; }
+  current = history.pop(); render();
+});
+$("go").addEventListener("click", () => { answers = {}; history = []; current = "digital"; lastResult = null; render(); show("quiz"); });
+$("home").addEventListener("click", e => { e.preventDefault(); show("start"); });
+$("licLink").addEventListener("click", () => { $("license").open = true; });
+$("langSel").addEventListener("change", e => setLang(e.target.value));
+
+/* ===== Fristen ===== */
+const DATES = ["2024-12-10","2026-06-11","2026-09-11","2027-12-11"];
+function timeline(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const txt = t("dates");
+  return `<ul class="timeline">${DATES.map((d,i)=>{
+    const dt = new Date(d+"T00:00:00"), past = dt <= today, days = Math.round((dt - today)/864e5);
+    const tag = past ? `<span class="tag b-warn">${esc(t("ui.already"))}</span>` : `<span class="tag b-info">${esc(t("ui.inDays",{d:days}))}</span>`;
+    const [ti,s] = txt[i];
+    return `<li class="${past?"past":""}"><b>${fmtDate(dt)}</b>${tag}<br>${esc(ti)}${s?`<br><span class="muted" style="font-size:.88rem">${esc(s)}</span>`:""}</li>`;
+  }).join("")}</ul>`;
+}
+
+/* ===== Ergebnis ===== */
+const LEVELS = [["none","#1f7a4d"],["std","#2f6bd6"],["c1","#c98400"],["c2","#d0571f"],["cr","#b8162f"]];
+function scale(active){
+  const names = t("ui.scale");
+  return `<div class="scale" aria-hidden="true">${LEVELS.map(([k,c],i)=>`<div class="${k===active?"on":""}" style="${k===active?`background:${c}`:""}">${esc(names[i])}</div>`).join("")}</div>`;
+}
+function procedure(cat, std){
+  if (cat==="c1") return std==="yes" ? t("proc.c1yes") : t("proc.c1no");
+  return t(`proc.${cat}`);
+}
+const li = arr => `<ul class="duties">${arr.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>`;
+
+function renderResult(code){
+  const r = $("result"), role = answers.role || "man";
+  let cls, badge, lvl, title, body = "";
+  const R = t(`res.${code}`) || {};
+  const simple = {not_digital:["b-ok","none"],no_connect:["b-ok","none"],no_market:["b-ok","none"],exempt:["b-info","none"],saas:["b-info","none"],oss_noncom:["b-ok","none"],steward:["b-info","std"]};
+  if (simple[code]) {
+    [cls,lvl] = simple[code]; badge = R.badge;
+    title = code==="no_market" ? (answers.market==="internal" ? R.titleInt : R.titleNonEu) : R.title;
+    body = code==="exempt" ? R.body.replace("{m}", esc(R.m[answers.exempt])) : R.body;
+  } else {
+    const c = (answers.category||"none").split(":")[0];
+    lvl = c==="none" ? "std" : c;
+    cls = {std:"b-info",c1:"b-warn",c2:"b-high",cr:"b-crit"}[lvl];
+    badge = t(`res.in.${lvl}`); title = t("res.in.title");
+    const roleName = t(`roles.${role}`), legacy = answers.when==="before";
+    body = `<p>${t("ui.classif",{c:`<b>${esc(catLabel(answers.category))}</b>`, r:`<b>${esc(roleName)}</b>`})}</p>`;
+    if (answers.oss==="com") body += `<p class="muted">${t("ui.ossCom")}</p>`;
+    if (legacy) body += `<div class="qhelp">${t("ui.legacy")}</div>`;
+    if (role==="man" || role==="rep") {
+      const p = (answers.oss==="com" && (lvl==="c1"||lvl==="c2")) ? t("proc.ossA") + " " + procedure(lvl, answers.standard) : procedure(lvl, answers.standard);
+      body += `<h3>${esc(t("ui.conf"))}</h3><p>${esc(p)}</p>`;
+    }
+    body += `<h3>${esc(t("ui.dutiesAs",{r:roleName}))}</h3>` + li(legacy && role==="man" ? t("reporting") : (role==="man" ? [...t("duties.man"), ...t("reporting")] : t(`duties.${role}`)));
+    if (role==="man" && answers.support) {
+      const cl = {good:"b-ok",partial:"b-warn",none:"b-crit"}[answers.support];
+      body += `<h3>${esc(t("ui.maturity"))}</h3><p><span class="badge ${cl}" style="font-size:.8rem;margin:0 6px 0 0">${esc(optLabel("support",answers.support))}</span>${esc(t(`res.mat.${answers.support}`))}</p>`;
+    }
+    body += `<h3>${esc(t("ui.sanctionsH"))}</h3><p class="muted">${esc(t("ui.sanctions"))}</p>`;
+  }
+  const rows = history.map(k=>{
+    const v = answers[k];
+    return `<tr><td>${esc(t(`q.${k}.title`))}</td><td>${esc(Q[k].type==="category"?catLabel(v):optLabel(k,v))}</td></tr>`;
+  }).join("");
+  const links = t("ui.links");
+  const urls = [`https://eur-lex.europa.eu/eli/reg/2024/2847/oj?locale=${L}`,
+    "https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Cyber_Resilience_Act/cyber_resilience_act_node.html",
+    "https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act"];
+  r.innerHTML = `
+    <div class="muted" style="font-size:.82rem;margin-bottom:6px">${esc(t("ui.resultOf"))} · ${fmtDate(new Date())}</div>
+    <span class="badge ${cls}">${esc(badge)}</span>
+    ${scale(lvl)}
+    <h1 tabindex="-1" id="rTitle">${esc(title)}</h1>
+    ${body}
+    <h3>${esc(t("ui.deadlines"))}</h3>${timeline()}
+    <h3>${esc(t("ui.yourAnswers"))}</h3><table class="sum">${rows}</table>
+    <h3>${esc(t("ui.further"))}</h3>
+    <ul class="duties">${links.map((x,i)=>`<li><a href="${urls[i]}" target="_blank" rel="noopener">${esc(x)}</a></li>`).join("")}</ul>
+    <p class="disclaimer">${esc(t("ui.disclaimer"))}</p>
+    <div class="actions">
+      <button class="btn ghost" type="button" id="rBack">${esc(t("ui.changeAnswer"))}</button>
+      <span style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" type="button" id="rPrint">${esc(t("ui.print"))}</button>
+        <button class="btn" type="button" id="again">${esc(t("ui.again"))}</button>
+      </span>
+    </div>`;
+  $("again").onclick = () => $("go").click();
+  $("rPrint").onclick = () => window.print();
+  $("rBack").onclick = () => { current = history.pop(); lastResult = null; render(); show("quiz"); };
+  setTimeout(()=>$("rTitle").focus({preventScroll:true}),0);
+}
+
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hidden")) return;
+  if (e.key==="Enter" && !$("next").disabled && !e.target.closest("button,a,summary,select")) { e.preventDefault(); $("next").click(); }
+});
+
+/* ===== Start ===== */
+(function init(){
+  const sel = $("langSel");
+  for (const l of LANGS) if (I18N[l]) { const o = document.createElement("option"); o.value = l; o.textContent = I18N[l].name; sel.appendChild(o); }
+  const param = new URLSearchParams(location.search).get("lang");
+  const nav = (navigator.languages || [navigator.language || "de"]).map(x=>x.slice(0,2).toLowerCase()).find(x=>I18N[x]);
+  setLang(param && I18N[param] ? param : (nav || "de"));
+})();
+</script>
+</body>
+</html>
